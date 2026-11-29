@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
+### Added
+- `ComicInfo::Metron#issue_at(url)`: the issue whose Metron page is a URL, such as one a person pasted. It's `nil` for any other URL. The page's slug can't be looked up in Metron's API, so its number and series words are searched for, and the issue whose page it is is kept
+- `ComicInfo::Metron::NoIssueError`: a Metron issue page whose issue couldn't be found, with its `url`
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
