@@ -139,4 +139,27 @@ RSpec.describe ComicInfo::Metron do
       expect { metron.issue missing }.to raise_error(ComicInfo::Metron::HTTPError) { expect(it.status).to eq 404 }
     end
   end
+
+  describe '#issue_at' do
+    it 'reads the issue from its Metron page' do
+      found = metron.issue_at 'https://metron.cloud/issue/saga-2012-1/'
+
+      expect(found).to be_a ComicInfo::Issue
+      expect(found.series).to eq 'Saga'
+      expect(found.number).to eq '1'
+      expect(found.title).to eq 'Chapter One'
+      expect(found.web_links).to eq ['https://metron.cloud/issue/saga-2012-1/']
+    end
+
+    it 'is nothing for a URL that is not a Metron issue page' do
+      expect(metron.issue_at('https://metron.cloud/series/saga-2012/')).to be_nil
+    end
+
+    it 'raises an error for an issue page Metron does not have' do
+      page    = 'https://metron.cloud/issue/saga-1999-1/'
+      message = 'Metron has no issue at https://metron.cloud/issue/saga-1999-1/.'
+
+      expect { metron.issue_at page }.to raise_error(ComicInfo::Metron::NoIssueError, message) { expect(it.url).to eq page }
+    end
+  end
 end

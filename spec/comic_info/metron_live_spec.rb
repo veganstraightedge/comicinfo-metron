@@ -21,5 +21,20 @@ RSpec.describe ComicInfo::Metron do
       expect(found.publisher).to eq 'Image Comics'
       expect(found.writer).to include 'Brian K. Vaughan'
     end
+
+    pages = [
+      'https://metron.cloud/issue/saga-1/',
+      'https://metron.cloud/issue/saga-2012-1/',
+      'https://metron.cloud/issue/doug-wildeys-rio-the-complete-saga-2012-1/'
+    ]
+
+    pages.each do |page|
+      it "reads the issue from #{page}" do
+        found = metron.issue_at page
+
+        expect(found.number).to eq '1'
+        expect(found.web_links).to eq [page]
+      end
+    end
   end
 end

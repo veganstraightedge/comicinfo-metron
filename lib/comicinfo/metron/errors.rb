@@ -22,5 +22,15 @@ module ComicInfo
         super("“#{id}” isn't a Metron issue ID.")
       end
     end
+
+    # No issue Metron could find has this page
+    class NoIssueError < Error
+      attr_reader :url
+
+      def initialize url
+        @url = url
+        super("Metron has no issue at #{url}.")
+      end
+    end
   end
 end

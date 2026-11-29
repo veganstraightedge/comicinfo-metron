@@ -15,7 +15,8 @@ class MetronServer
   FIXTURES = {
     '/api/issue/31660/'                                     => 'issue_31660.json',
     '/api/issue/?cover_year=2012&number=1&series_name=Saga' => 'issues_saga_1_2012.json',
-    '/api/issue/?number=1&series_name=Saga'                 => 'issues_saga_1.json'
+    '/api/issue/?number=1&series_name=Saga'                 => 'issues_saga_1.json',
+    '/api/issue/?number=1&series_name=saga'                 => 'issues_saga_1.json'
   }.freeze
 
   def initialize fixtures_directory:
