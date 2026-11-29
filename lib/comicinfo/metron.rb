@@ -2,6 +2,7 @@ require 'comicinfo'
 require_relative 'metron/client'
 require_relative 'metron/errors'
 require_relative 'metron/found_issue'
+require_relative 'metron/issue_page'
 require_relative 'metron/version'
 
 module ComicInfo
@@ -16,6 +17,9 @@ module ComicInfo
   # account's API token.
   class Metron
     BASE_URL = 'https://metron.cloud/api/'.freeze
+
+    # How many of a page's words are searched for, at most, before it isn't found
+    SEARCHES_PER_PAGE = 3
 
     # - token: the account's Metron API token
     # - user_agent: names the app, such as "MyApp/1.0"
@@ -55,9 +59,51 @@ module ComicInfo
       FoundIssue.new(issue: found).to_issue
     end
 
+    # Everything Metron knows about the issue whose Metron page is url, such as
+    # https://metron.cloud/issue/saga-2012-1/, as a ComicInfo::Issue, or nil for any other URL.
+    #
+    # Metron's API can't look up a page's slug, so the issues with its number in series named like
+    # it are searched for, one of the series' words at a time, and the one whose page is url is kept.
+    # It raises NoIssueError when none of them is.
+    def issue_at url
+      page = IssuePage.new url
+      return unless page.valid?
+
+      found = issue_on page
+      raise NoIssueError, url unless found
+
+      found
+    end
+
     private
 
     attr_reader :client
+
+    # The issue whose page is page, or nil when none of the candidates is
+    def issue_on page
+      candidates_for(page).each do |candidate|
+        next unless page.could_be? series: candidate.dig(:series, :name).to_s
+
+        found         = client.issue candidate[:id]
+        resource_page = IssuePage.new found[:resource_url]
+        return FoundIssue.new(issue: found).to_issue if resource_page.slug == page.slug
+      end
+
+      nil
+    end
+
+    # The issues found by the first of the page's words that finds any.
+    #
+    # Every series named like the page's has each of its words, so the first word that finds any
+    # issues finds this one, if Metron has it.
+    def candidates_for page
+      page.search_words.first(SEARCHES_PER_PAGE).each do |word|
+        found = client.find_issues number: page.number, series: word
+        return found unless found.empty?
+      end
+
+      []
+    end
 
     # One issue from the issue list as a match.
     #
