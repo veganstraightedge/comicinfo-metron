@@ -44,6 +44,12 @@ bundle exec rake  # specs and RuboCop
 
 The specs answer every request from a local server with a Metron response from `spec/fixtures/`, so they need no token or network. The fixtures follow the schemas of [Mokkari](https://github.com/Metron-Project/mokkari), Metron's Python client; they weren't recorded from the live API.
 
+`spec/comic_info/metron_live_spec.rb` also calls the real API, when `METRON_TOKEN` holds an API token. Without it, it's skipped:
+
+```sh
+METRON_TOKEN=your-token bundle exec rake
+```
+
 ## License
 
 [MIT](LICENSE.md)
