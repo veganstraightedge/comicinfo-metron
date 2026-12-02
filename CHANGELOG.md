@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
 ### Added
 - `ComicInfo::Metron.new(recorder:)`: an object answering `record(url:, body:)`, handed each response Metron answers with, parsed, such as [comicinfo-local](https://github.com/veganstraightedge/comicinfo-local)'s recorder, to keep. Refused requests aren't handed to it
 
