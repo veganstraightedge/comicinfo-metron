@@ -24,8 +24,9 @@ module ComicInfo
     # - token: the account's Metron API token
     # - user_agent: names the app, such as "MyApp/1.0"
     # - base_url: where the API is, for testing against a server of your own
-    def initialize token:, user_agent:, base_url: BASE_URL
-      @client = Client.new(base_url:, token:, user_agent:)
+    # - recorder: is handed each response Metron answers with, such as comicinfo-local's, to keep
+    def initialize token:, user_agent:, base_url: BASE_URL, recorder: nil
+      @client = Client.new(base_url:, recorder:, token:, user_agent:)
     end
 
     def name     = 'Metron'

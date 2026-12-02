@@ -1,5 +1,6 @@
 require 'comicinfo/metron'
 require_relative 'support/metron_server'
+require_relative 'support/recorded_responses'
 
 # Paths to the files in spec/fixtures
 module FixtureHelpers
