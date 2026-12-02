@@ -10,8 +10,10 @@ module ComicInfo
     # Results are Metron's JSON, parsed with symbol keys. They follow Mokkari's schemas (Metron's
     # own Python client).
     class Client
-      def initialize base_url:, token:, user_agent:
+      # - recorder: answers record(url:, body:), and is handed each response, parsed, or nil
+      def initialize base_url:, token:, user_agent:, recorder: nil
         @base_url   = base_url
+        @recorder   = recorder
         @token      = token
         @user_agent = user_agent
       end
@@ -37,7 +39,10 @@ module ComicInfo
         response = Net::HTTP.get_response uri, headers
         raise HTTPError, response.code.to_i unless response.is_a? Net::HTTPOK
 
-        JSON.parse response.body, symbolize_names: true
+        body = JSON.parse response.body, symbolize_names: true
+        @recorder&.record(url: uri.to_s, body:)
+
+        body
       end
     end
   end
